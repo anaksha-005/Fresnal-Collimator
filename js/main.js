@@ -329,6 +329,10 @@ btnNext.addEventListener("click", () => {
 
 // Resize & main loop
 window.addEventListener("resize", () => renderer.resize());
+if (window.ResizeObserver) {
+  const ro = new ResizeObserver(() => renderer.resize());
+  ro.observe(document.getElementById("app"));
+}
 renderer.resize();
 recomputeBeam(false);
 
