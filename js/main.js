@@ -255,7 +255,7 @@ function loop(now) {
     state.remainingTime = Math.max(0, state.remainingTime - dt);
     syncHud();
 
-    if (state.beam.targetHit && state.allBuoysLit) {
+    if (state.beam.targetHit && state.beam.targetAccuracy >= 85 && state.allBuoysLit) {
       state.lockTimer += dt;
       if (state.lockTimer >= 0.45) {
         triggerPassedOrVictory();

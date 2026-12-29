@@ -60,6 +60,7 @@ export function traceBeam(level) {
   const segments = [];
   const hitBuoys = new Set();
   let targetHit = false;
+  let targetAccuracy = 0;
 
   let dx = Math.cos(level.lighthouse.angle);
   let dy = Math.sin(level.lighthouse.angle);
@@ -172,6 +173,15 @@ export function traceBeam(level) {
 
     if (bestHit.type === "target") {
       targetHit = true;
+      // Compute alignment accuracy from ray-to-aperture-center offset and collimation
+      const toCenterX = tgt.x - ox;
+      const toCenterY = tgt.y - oy;
+      const perpDist = Math.abs(toCenterX * dy - toCenterY * dx);
+      const r = tgt.r || 30;
+      const centerScore = Math.max(0, 1 - perpDist / r);
+      targetAccuracy = collimated
+        ? Math.round(70 + centerScore * 30)
+        : Math.round(25 + centerScore * 20);
       break;
     }
 
@@ -203,5 +213,5 @@ export function traceBeam(level) {
     }
   }
 
-  return { segments, hitBuoys, targetHit };
+  return { segments, hitBuoys, targetHit, targetAccuracy };
 }

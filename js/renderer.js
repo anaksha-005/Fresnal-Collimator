@@ -287,7 +287,7 @@ export function drawPrism(ctx, node, opts = {}) {
  * Reusable target renderer for both Signal Buoys and the Beacon Ship.
  */
 export function drawTarget(ctx, target, opts = {}) {
-  const { kind = "ship", lit = false, rawHit = false, time = 0 } = opts;
+  const { kind = "ship", lit = false, rawHit = false, accuracy = 0, time = 0 } = opts;
   ctx.save();
 
   if (kind === "buoy") {
@@ -352,16 +352,31 @@ export function drawTarget(ctx, target, opts = {}) {
     ctx.lineTo(0, -8);
     ctx.stroke();
 
-    // Top lantern
+    // Top lantern & clearly visible target aperture ring
     ctx.fillStyle = lit ? "#fff8d6" : "#d49b35";
     ctx.beginPath();
     ctx.arc(0, -24, lit ? 6 : 4, 0, Math.PI * 2);
     ctx.fill();
 
+    // Optical target aperture ring
+    const apR = target.r || 30;
+    ctx.strokeStyle = lit ? "#fff2c6" : rawHit ? "#f0be59" : "rgba(142, 203, 185, 0.55)";
+    ctx.lineWidth = lit ? 2.5 : 1.6;
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    ctx.arc(0, 0, apR, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
     ctx.font = "700 10px 'Segoe UI', system-ui, sans-serif";
     ctx.textAlign = "center";
-    ctx.fillStyle = lit ? "#ffdf8c" : "rgba(220, 232, 226, 0.72)";
-    ctx.fillText(lit ? "HOME LOCKED" : "BEACON SHIP", 0, 36);
+    ctx.fillStyle = lit ? "#ffdf8c" : rawHit ? "#f0be59" : "rgba(220, 232, 226, 0.72)";
+    const label = lit
+      ? `LOCKED ${accuracy}%`
+      : rawHit
+        ? `ALIGN ${accuracy}%`
+        : "APERTURE";
+    ctx.fillText(label, 0, 42);
   }
 
   ctx.restore();
@@ -555,8 +570,9 @@ export class CoastalRenderer {
 
     drawTarget(ctx, state.level.target, {
       kind: "ship",
-      lit: state.beam.targetHit && state.allBuoysLit,
+      lit: state.beam.targetHit && state.beam.targetAccuracy >= 85 && state.allBuoysLit,
       rawHit: state.beam.targetHit,
+      accuracy: state.beam.targetAccuracy || 0,
       time,
     });
 
