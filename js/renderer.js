@@ -464,6 +464,7 @@ export class CoastalRenderer {
 
     this._drawBackdrop(ctx, time);
     this._drawWater(ctx, time);
+    this._drawLighthouseInterior(ctx, state.level.lighthouse, time);
 
     if (state.level.mists) {
       for (const mist of state.level.mists) {
@@ -582,6 +583,72 @@ export class CoastalRenderer {
       }
       ctx.stroke();
     }
+  }
+
+  _drawLighthouseInterior(ctx, lh, time) {
+    ctx.save();
+
+    // Cast-iron lantern-room window mullions framing the coastal view
+    ctx.strokeStyle = "rgba(26, 36, 36, 0.72)";
+    ctx.lineWidth = 5;
+    for (let x = 220; x < STAGE_W; x += 260) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, STAGE_H);
+      ctx.stroke();
+
+      // Subtle brass rivet highlight on each mullion
+      ctx.fillStyle = "rgba(240, 190, 89, 0.22)";
+      for (let y = 90; y < STAGE_H; y += 180) {
+        ctx.beginPath();
+        ctx.arc(x, y, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Upperarched lantern-room cornice
+    ctx.fillStyle = "rgba(11, 18, 19, 0.65)";
+    ctx.fillRect(0, 0, STAGE_W, 18);
+    ctx.strokeStyle = "rgba(240, 190, 89, 0.2)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(0, 18);
+    ctx.lineTo(STAGE_W, 18);
+    ctx.stroke();
+
+    // Lower stone & iron gallery parapet
+    ctx.fillStyle = "rgba(12, 20, 19, 0.72)";
+    ctx.fillRect(0, STAGE_H - 22, STAGE_W, 22);
+    ctx.strokeStyle = "rgba(184, 199, 190, 0.16)";
+    ctx.beginPath();
+    ctx.moveTo(0, STAGE_H - 22);
+    ctx.lineTo(STAGE_W, STAGE_H - 22);
+    ctx.stroke();
+
+    // Optical machinery: rotating brass clockwork gears beside the lighthouse housing
+    const drawGear = (gx, gy, r, teeth, speed, alpha = 0.28) => {
+      ctx.save();
+      ctx.translate(gx, gy);
+      ctx.rotate(time * speed);
+      ctx.strokeStyle = `rgba(212, 155, 53, ${alpha})`;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.72, 0, Math.PI * 2);
+      ctx.stroke();
+      for (let i = 0; i < teeth; i++) {
+        const a = (i / teeth) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * r * 0.72, Math.sin(a) * r * 0.72);
+        ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        ctx.stroke();
+      }
+      ctx.restore();
+    };
+
+    drawGear(lh.x - 42, lh.y + 62, 26, 12, 0.45, 0.32);
+    drawGear(lh.x + 8, lh.y + 84, 18, 9, -0.65, 0.26);
+
+    ctx.restore();
   }
 
   _drawRock(ctx, rock) {
