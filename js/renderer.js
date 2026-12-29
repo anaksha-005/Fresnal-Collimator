@@ -193,7 +193,7 @@ export function drawPrism(ctx, node, opts = {}) {
       ctx.stroke();
     }
 
-    // Brass aiming arrow showing collimated output direction
+    // Brass aiming arrow & rotation handle showing collimated output direction
     ctx.strokeStyle = "#f0be59";
     ctx.lineWidth = 2.6;
     ctx.beginPath();
@@ -208,6 +208,15 @@ export function drawPrism(ctx, node, opts = {}) {
     ctx.lineTo(r + 12, 6);
     ctx.closePath();
     ctx.fill();
+
+    // Visible rotation handle knob
+    ctx.fillStyle = selected ? "#fff5cc" : "#f0be59";
+    ctx.strokeStyle = "#162120";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(r + 24, 0, selected ? 6.5 : 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
 
     // Center crystal pulse
     const pulse = 3.5 + Math.sin(time * 3.5 + node.x) * 0.6;
