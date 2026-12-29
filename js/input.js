@@ -26,6 +26,9 @@ export class InputController {
   _bindEvents() {
     this.canvas.addEventListener("pointerdown", (e) => {
       if (!this.cb.isPlaying()) return;
+      if (document.activeElement && document.activeElement !== document.body) {
+        document.activeElement.blur();
+      }
       this.cb.onUnlockAudio();
       const pt = this.renderer.clientToStage(e.clientX, e.clientY);
       const node = this._findNodeAt(pt.x, pt.y);
@@ -87,11 +90,18 @@ export class InputController {
     window.addEventListener("keydown", (e) => {
       const key = e.key.toLowerCase();
       if (key === "m") {
+        e.preventDefault();
         this.cb.onToggleMute();
+        return;
+      }
+      if (e.key === "Escape") {
+        e.preventDefault();
+        this.cb.onEscape();
         return;
       }
       if (!this.cb.isPlaying()) return;
       if (key === "r") {
+        e.preventDefault();
         this.cb.onResetLevel();
         return;
       }
@@ -99,11 +109,21 @@ export class InputController {
       const node = this.cb.getNodes().find((n) => n.id === selectedId);
       if (!node) return;
 
-      if (e.key === "ArrowLeft" || key === "a") {
-        node.angle -= Math.PI / 60;
+      if (key === "q") {
+        e.preventDefault();
+        node.angle -= Math.PI / 12; // -15 deg
+        this.cb.onAngleStep();
+      } else if (key === "e") {
+        e.preventDefault();
+        node.angle += Math.PI / 12; // +15 deg
+        this.cb.onAngleStep();
+      } else if (e.key === "ArrowLeft" || e.key === "ArrowDown" || key === "a") {
+        e.preventDefault();
+        node.angle -= Math.PI / 90; // -2 deg fine-tune
         this.cb.onAngleFineTune();
-      } else if (e.key === "ArrowRight" || key === "d") {
-        node.angle += Math.PI / 60;
+      } else if (e.key === "ArrowRight" || e.key === "ArrowUp" || key === "d") {
+        e.preventDefault();
+        node.angle += Math.PI / 90; // +2 deg fine-tune
         this.cb.onAngleFineTune();
       }
     });

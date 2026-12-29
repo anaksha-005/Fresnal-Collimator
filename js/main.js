@@ -125,9 +125,21 @@ new InputController(canvas, renderer, {
     recomputeBeam(true);
   },
   onHoverNode: (id) => { state.hoveredId = id; },
+  onAngleStep: () => {
+    state.moves += 1;
+    audio.playClick();
+    recomputeBeam(true);
+  },
   onAngleFineTune: () => recomputeBeam(true),
   onToggleMute: toggleMute,
   onResetLevel: () => loadLevel(state.levelIndex),
+  onEscape: () => {
+    if (state.mode === GameState.PLAYING) {
+      setMode(GameState.MENU);
+    } else if (state.mode === GameState.INSTRUCTION || state.mode === GameState.LEVEL_SELECTION) {
+      setMode(state.returnMode || GameState.MENU);
+    }
+  },
 });
 
 function setMode(mode, details = {}) {
