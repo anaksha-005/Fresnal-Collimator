@@ -228,9 +228,14 @@ function setMode(mode, details = {}) {
   updateTutorialUI();
 }
 
+function getTotalScore() {
+  return Object.values(state.progress).reduce((sum, entry) => {
+    if (typeof entry === "number") return sum + entry * 100;
+    return sum + (entry?.bestScore || 0);
+  }, 0);
+}
+
 function syncHud() {
-  const totalStars = Object.values(state.progress).reduce((sum, s) => sum + s, 0);
-  const liveScore = totalStars * 100 + state.beam.hitBuoys.size * 25;
   ui.updateHud({
     levelIndex: state.levelIndex,
     totalLevels: LEVELS.length,
@@ -238,7 +243,7 @@ function syncHud() {
     buoysLit: state.beam.hitBuoys.size,
     totalBuoys: state.level.buoys.length,
     alignment: state.beam.targetHit ? state.beam.targetAccuracy : 0,
-    score: liveScore,
+    score: getTotalScore(),
     remainingTime: state.remainingTime,
   });
 }
@@ -285,19 +290,37 @@ function computeStars() {
   return 1;
 }
 
+function computeLevelScore() {
+  const accuracyPts = (state.beam.targetAccuracy || 0) * 5;
+  const timePts = Math.round(state.remainingTime * 4);
+  const objectivePts = state.beam.hitBuoys.size * 100;
+  return accuracyPts + timePts + objectivePts;
+}
+
 function triggerPassedOrVictory() {
   audio.playVictoryChord();
   const stars = computeStars();
-  const prev = state.progress[state.level.id] || 0;
-  if (stars > prev) {
-    state.progress[state.level.id] = stars;
+  const levelScore = computeLevelScore();
+
+  const prevEntry = state.progress[state.level.id];
+  const prevStars = typeof prevEntry === "number" ? prevEntry : (prevEntry?.stars || 0);
+  const prevBest = typeof prevEntry === "number" ? prevEntry * 100 : (prevEntry?.bestScore || 0);
+
+  // Prevent duplicate completion rewards: only save higher stars/bestScore
+  if (stars > prevStars || levelScore > prevBest) {
+    state.progress[state.level.id] = {
+      stars: Math.max(stars, prevStars),
+      bestScore: Math.max(levelScore, prevBest),
+    };
     saveProgress(state.progress);
   }
+  syncHud();
 
   const isLast = state.levelIndex >= LEVELS.length - 1;
   setMode(isLast ? GameState.VICTORY : GameState.PASSED, {
     levelName: state.level.name,
     stars,
+    score: levelScore,
     moves: state.moves,
     elapsed: state.elapsed,
   });

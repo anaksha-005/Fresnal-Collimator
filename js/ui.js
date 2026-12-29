@@ -43,6 +43,7 @@ export class UIController {
     this.completeMessage = document.getElementById("completeMessage");
     this.completeMoves = document.getElementById("completeMoves");
     this.completeTime = document.getElementById("completeTime");
+    this.completeScore = document.getElementById("completeScore");
 
     this.btnMute = document.getElementById("btnMute");
     this.btnTitleMute = document.getElementById("btnTitleMute");
@@ -89,7 +90,8 @@ export class UIController {
   renderLevelGrid(levels, progress, onSelect) {
     this.levelGrid.innerHTML = "";
     levels.forEach((lvl, idx) => {
-      const stars = progress[lvl.id] || 0;
+      const entry = progress[lvl.id];
+      const stars = typeof entry === "number" ? entry : (entry?.stars || 0);
       const tile = document.createElement("button");
       tile.className = "level-tile" + (stars > 0 ? " completed" : "");
       tile.innerHTML = `
@@ -123,8 +125,9 @@ export class UIController {
     } else if (gameState === GameState.LEVEL_SELECTION) {
       this.levelsOverlay.classList.remove("hidden");
     } else if (gameState === GameState.PASSED || gameState === GameState.VICTORY || gameState === GameState.DEFEAT) {
-      const { levelName = "", stars = 0, moves = 0, elapsed = 0 } = details;
+      const { levelName = "", stars = 0, score = 0, moves = 0, elapsed = 0 } = details;
       this.completeTitle.textContent = levelName;
+      this.completeScore.textContent = String(score);
       this.completeMoves.textContent = String(moves);
       this.completeTime.textContent = formatTime(elapsed);
 
