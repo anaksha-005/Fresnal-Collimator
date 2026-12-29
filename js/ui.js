@@ -44,6 +44,7 @@ export class UIController {
     this.completeTime = document.getElementById("completeTime");
 
     this.btnMute = document.getElementById("btnMute");
+    this.btnTitleMute = document.getElementById("btnTitleMute");
     this.btnNext = document.getElementById("btnNext");
     this.btnReplay = document.getElementById("btnReplay");
 
@@ -62,13 +63,16 @@ export class UIController {
     document.getElementById("btnReset").addEventListener("click", () => this.handlers.onReset());
     document.getElementById("btnLevels").addEventListener("click", () => this.handlers.onOpenLevels());
     this.btnMute.addEventListener("click", () => this.handlers.onToggleMute());
+    this.btnTitleMute.addEventListener("click", () => this.handlers.onToggleMute());
 
     this.btnReplay.addEventListener("click", () => this.handlers.onReplay());
     this.btnNext.addEventListener("click", () => this.handlers.onNext());
   }
 
   setMutedLabel(muted) {
-    this.btnMute.textContent = muted ? "Sound: Off" : "Sound: On";
+    const label = muted ? "Sound: Off" : "Sound: On";
+    this.btnMute.textContent = label;
+    this.btnTitleMute.textContent = label;
   }
 
   updateHud({ levelIndex, totalLevels, levelName, buoysLit, totalBuoys, moves, remainingTime }) {
