@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fresnal Collimator</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="gameCanvas" aria-label="Fresnal Collimator game canvas"></canvas>
+
+    <!-- Minimal top HUD -->
+    <header id="hud" class="hud hidden">
+      <div class="hud-group">
+        <div class="hud-brand">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span class="brand-title">FRESNAL COLLIMATOR</span>
+        </div>
+        <div class="hud-pill" id="levelPill">COVE 1 / 6</div>
+        <div class="hud-name" id="levelName">First Bearing</div>
+      </div>
+
+      <div class="hud-group hud-stats">
+        <div class="stat">
+          <span class="stat-label">BUOYS</span>
+          <span class="stat-value" id="buoyCount">0 / 1</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">MOVES</span>
+          <span class="stat-value" id="moveCount">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">TIME</span>
+          <span class="stat-value" id="timeCount">00:00</span>
+        </div>
+      </div>
+
+      <div class="hud-group hud-actions">
+        <button id="btnReset" class="btn btn-icon" title="Reset Cove (R)">Reset</button>
+        <button id="btnMute" class="btn btn-icon" title="Toggle Sound (M)">Sound: On</button>
+        <button id="btnLevels" class="btn btn-icon" title="Select Cove">Coves</button>
+      </div>
+    </header>
+
+    <!-- Bottom subtle control hint -->
+    <div id="hintBar" class="hint-bar hidden">
+      <span><strong>Click / Drag</strong> a lens or mirror to aim</span>
+      <span class="hint-sep">•</span>
+      <span><strong>R</strong> reset</span>
+      <span class="hint-sep">•</span>
+      <span><strong>Scroll</strong> or <strong>← / →</strong> fine-tune</span>
+    </div>
+
+    <!-- Title Screen -->
+    <section id="titleOverlay" class="overlay">
+      <div class="overlay-card title-card">
+        <div class="emblem" aria-hidden="true">
+          <svg viewBox="0 0 80 80" width="72" height="72">
+            <circle cx="40" cy="40" r="34" fill="none" stroke="#d49b35" stroke-width="1.5" stroke-opacity="0.5"/>
+            <circle cx="40" cy="40" r="24" fill="none" stroke="#f4c563" stroke-width="2" stroke-dasharray="6 4"/>
+            <circle cx="40" cy="40" r="14" fill="none" stroke="#ffdd8a" stroke-width="2"/>
+            <circle cx="40" cy="40" r="5" fill="#ffdd8a"/>
+            <line x1="40" y1="6" x2="40" y2="18" stroke="#f4c563" stroke-width="2"/>
+            <line x1="40" y1="62" x2="40" y2="74" stroke="#f4c563" stroke-width="2"/>
+            <line x1="6" y1="40" x2="18" y2="40" stroke="#f4c563" stroke-width="2"/>
+            <line x1="62" y1="40" x2="74" y2="40" stroke="#f4c563" stroke-width="2"/>
+          </svg>
+        </div>
+        <p class="eyebrow">COASTAL OPTICS PUZZLE</p>
+        <h1 class="game-title">Fresnal Collimator</h1>
+        <p class="game-subtitle">
+          Align the headland's stepped Fresnel lenses and brass mirrors to collimate the lighthouse beam through every signal buoy and guide the ship home.
+        </p>
+        <div class="overlay-actions">
+          <button id="btnPlay" class="btn btn-primary">Begin Watch</button>
+          <button id="btnTitleLevels" class="btn btn-secondary">Select Cove</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Level Selector Modal -->
+    <section id="levelsOverlay" class="overlay hidden">
+      <div class="overlay-card levels-card">
+        <p class="eyebrow">HARBOR CHART</p>
+        <h2 class="modal-title">Select a Cove</h2>
+        <div id="levelGrid" class="level-grid"></div>
+        <div class="overlay-actions">
+          <button id="btnCloseLevels" class="btn btn-secondary">Back</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Level Complete Modal -->
+    <section id="completeOverlay" class="overlay hidden">
+      <div class="overlay-card complete-card">
+        <p class="eyebrow" id="completeEyebrow">BEACON LOCKED</p>
+        <h2 class="modal-title" id="completeTitle">First Bearing</h2>
+        <div class="stars" id="completeStars" aria-label="Rating"></div>
+        <div class="complete-stats">
+          <div>
+            <span class="stat-label">MOVES</span>
+            <span class="stat-value" id="completeMoves">0</span>
+          </div>
+          <div>
+            <span class="stat-label">TIME</span>
+            <span class="stat-value" id="completeTime">00:00</span>
+          </div>
+        </div>
+        <div class="overlay-actions">
+          <button id="btnReplay" class="btn btn-secondary">Replay</button>
+          <button id="btnNext" class="btn btn-primary">Next Cove</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
