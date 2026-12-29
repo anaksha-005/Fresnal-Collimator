@@ -252,6 +252,17 @@ body {
   transform: translateY(0);
 }
 
+.btn:focus-visible {
+  outline: 2px solid var(--gold-bright);
+  outline-offset: 2px;
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
 .btn-primary {
   background: linear-gradient(135deg, #d8a23c 0%, #f0c261 100%);
   color: #141c1a;
@@ -493,5 +504,9 @@ body {
     font-size: 0.7rem;
     padding: 6px 12px;
     gap: 6px;
+  }
+  .tutorial-banner {
+    top: 102px;
+    padding: 8px 12px;
   }
 }
