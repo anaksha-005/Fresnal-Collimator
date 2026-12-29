@@ -453,6 +453,8 @@ export class CoastalRenderer {
     this.offsetY = 0;
     this.viewW = window.innerWidth;
     this.viewH = window.innerHeight;
+    this.spotlightSpeed = 0.35; // rad/s (adjustable)
+    this.spotlightHalfAngle = 0.42; // ~48 deg total cone
   }
 
   _createStars(count) {
@@ -548,6 +550,42 @@ export class CoastalRenderer {
     this._drawWater(ctx, time);
     this._drawLighthouseInterior(ctx, state.level.lighthouse, time);
 
+    const lh = state.level.lighthouse;
+    const coneAngle = time * this.spotlightSpeed;
+
+    // 1. Subtle unlit silhouettes outside the spotlight cone
+    ctx.save();
+    ctx.globalAlpha = 0.22;
+    for (const rock of state.level.rocks) {
+      this._drawRock(ctx, rock);
+    }
+    for (const buoy of state.level.buoys) {
+      drawTarget(ctx, buoy, { kind: "buoy", lit: false, time });
+    }
+    drawTarget(ctx, state.level.target, { kind: "ship", lit: false, rawHit: false, accuracy: 0, time });
+    for (const node of state.level.nodes) {
+      drawPrism(ctx, node, { hovered: false, selected: false, time });
+    }
+    ctx.restore();
+
+    // 2. Rotating lighthouse spotlight cone illumination + clipped full-detail optics
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(lh.x, lh.y);
+    ctx.arc(lh.x, lh.y, 1600, coneAngle - this.spotlightHalfAngle, coneAngle + this.spotlightHalfAngle);
+    ctx.closePath();
+
+    // Soft golden spotlight cone wash
+    const coneGrad = ctx.createRadialGradient(lh.x, lh.y, 20, lh.x, lh.y, 1200);
+    coneGrad.addColorStop(0, "rgba(255, 232, 168, 0.16)");
+    coneGrad.addColorStop(0.5, "rgba(240, 190, 89, 0.07)");
+    coneGrad.addColorStop(1, "rgba(240, 190, 89, 0)");
+    ctx.fillStyle = coneGrad;
+    ctx.fill();
+
+    // Clip detailed optical visibility to the illuminated spotlight cone
+    ctx.clip();
+
     if (state.level.mists) {
       for (const mist of state.level.mists) {
         drawFog(ctx, mist, time);
@@ -583,6 +621,7 @@ export class CoastalRenderer {
         time,
       });
     }
+    ctx.restore();
 
     drawLighthouse(ctx, state.level.lighthouse, time, {
       hovered: state.hoveredId === "lighthouse",
