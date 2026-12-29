@@ -356,6 +356,7 @@ if (window.ResizeObserver) {
   ro.observe(document.getElementById("app"));
 }
 renderer.resize();
+ui.setMutedLabel(audio.muted);
 recomputeBeam(false);
 
 // Smooth delta-time requestAnimationFrame loop

@@ -3,7 +3,11 @@
 class CoastalAudio {
   constructor() {
     this.ctx = null;
-    this.muted = false;
+    try {
+      this.muted = sessionStorage.getItem("fresnal_muted") === "1";
+    } catch {
+      this.muted = false;
+    }
     this.ambientGain = null;
     this.started = false;
   }
@@ -25,6 +29,11 @@ class CoastalAudio {
 
   setMuted(muted) {
     this.muted = muted;
+    try {
+      sessionStorage.setItem("fresnal_muted", muted ? "1" : "0");
+    } catch {
+      // Ignore sessionStorage errors
+    }
     if (this.ambientGain && this.ctx) {
       this.ambientGain.gain.setTargetAtTime(muted ? 0 : 0.045, this.ctx.currentTime, 0.25);
     }
