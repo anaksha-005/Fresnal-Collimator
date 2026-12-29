@@ -99,6 +99,40 @@ export function drawRays(ctx, beam, time = 0) {
     ctx.lineTo(seg.x2, seg.y2);
     ctx.stroke();
 
+    // Diverging side rays on uncollimated segments to show beam spread
+    if (!isCol) {
+      const len = Math.hypot(seg.x2 - seg.x1, seg.y2 - seg.y1);
+      const ang = Math.atan2(seg.y2 - seg.y1, seg.x2 - seg.x1);
+      const spread = 0.045;
+      ctx.strokeStyle = `rgba(255, 225, 140, ${baseAlpha * 0.28})`;
+      ctx.lineWidth = 1.4;
+      for (const sgn of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(seg.x1, seg.y1);
+        ctx.lineTo(
+          seg.x1 + Math.cos(ang + sgn * spread) * len,
+          seg.y1 + Math.sin(ang + sgn * spread) * len
+        );
+        ctx.stroke();
+      }
+    }
+
+    // Visible light particles streaming along the beam
+    const segLen = Math.hypot(seg.x2 - seg.x1, seg.y2 - seg.y1);
+    const pCount = Math.max(2, Math.floor(segLen / 75));
+    const speed = isCol ? 1.35 : 0.95;
+    for (let i = 0; i < pCount; i++) {
+      const t = ((time * speed) + i / pCount) % 1;
+      const px = seg.x1 + (seg.x2 - seg.x1) * t;
+      const py = seg.y1 + (seg.y2 - seg.y1) * t;
+      ctx.fillStyle = isCol
+        ? `rgba(255, 250, 224, ${0.85 * baseAlpha})`
+        : `rgba(255, 230, 160, ${0.65 * baseAlpha})`;
+      ctx.beginPath();
+      ctx.arc(px, py, isCol ? 2.6 : 2.1, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
     // Impact spotlight at ray termination
     if (seg.endType !== "edge") {
       const impactR = seg.endType === "mist" ? 38 : 26;
@@ -314,9 +348,20 @@ export function drawTarget(ctx, target, opts = {}) {
 /**
  * Reusable coastal lighthouse tower renderer.
  */
-export function drawLighthouse(ctx, lh, time = 0) {
+export function drawLighthouse(ctx, lh, time = 0, opts = {}) {
+  const { hovered = false, selected = false } = opts;
   ctx.save();
   ctx.translate(lh.x, lh.y);
+
+  if (hovered || selected) {
+    ctx.strokeStyle = selected ? "rgba(255, 223, 140, 0.88)" : "rgba(240, 190, 89, 0.48)";
+    ctx.lineWidth = selected ? 2.5 : 1.5;
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    ctx.arc(0, 0, 34, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
 
   // Headland rocky bluff
   ctx.fillStyle = "#12211e";
@@ -501,7 +546,10 @@ export class CoastalRenderer {
       });
     }
 
-    drawLighthouse(ctx, state.level.lighthouse, time);
+    drawLighthouse(ctx, state.level.lighthouse, time, {
+      hovered: state.hoveredId === "lighthouse",
+      selected: state.selectedId === "lighthouse" || state.draggingId === "lighthouse",
+    });
     this._drawMotes(ctx, time);
 
     // Crisp stage frame

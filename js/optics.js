@@ -61,10 +61,10 @@ export function traceBeam(level) {
   const hitBuoys = new Set();
   let targetHit = false;
 
-  let ox = level.lighthouse.x;
-  let oy = level.lighthouse.y;
   let dx = Math.cos(level.lighthouse.angle);
   let dy = Math.sin(level.lighthouse.angle);
+  let ox = level.lighthouse.x + dx * 26;
+  let oy = level.lighthouse.y + dy * 26;
   let collimated = false;
   let intensity = 0.82;
   let lastNodeId = null;

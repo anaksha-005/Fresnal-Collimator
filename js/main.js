@@ -103,7 +103,10 @@ const ui = new UIController({
 
 new InputController(canvas, renderer, {
   isPlaying: () => state.mode === GameState.PLAYING,
-  getNodes: () => state.level.nodes,
+  getNodes: () => [
+    { id: "lighthouse", type: "lighthouse", x: state.level.lighthouse.x, y: state.level.lighthouse.y, r: 30, get angle() { return state.level.lighthouse.angle; }, set angle(v) { state.level.lighthouse.angle = v; } },
+    ...state.level.nodes,
+  ],
   getDraggingId: () => state.draggingId,
   getHoveredId: () => state.hoveredId,
   getSelectedId: () => state.selectedId,
