@@ -69,6 +69,7 @@ export function traceBeam(level) {
   let collimated = false;
   let intensity = 0.82;
   let lastNodeId = null;
+  let lastMistIdx = -1;
 
   for (let bounce = 0; bounce < MAX_BOUNCES; bounce++) {
     let bestT = Infinity;
@@ -127,13 +128,15 @@ export function traceBeam(level) {
       }
     }
 
-    // 5. Mist attenuation check (only uncollimated beams get blocked by mist)
-    if (!collimated && level.mists) {
-      for (const mist of level.mists) {
+    // 5. Sea-fog refraction bands (physically deflect rays)
+    if (level.mists) {
+      for (let mi = 0; mi < level.mists.length; mi++) {
+        if (mi === lastMistIdx) continue;
+        const mist = level.mists[mi];
         const tMist = rayCircleIntersect(ox, oy, dx, dy, mist.x, mist.y, mist.r);
         if (tMist !== null && tMist < bestT) {
           bestT = tMist;
-          bestHit = { type: "mist", mist };
+          bestHit = { type: "mist", mist, mistIdx: mi };
         }
       }
     }
@@ -167,8 +170,24 @@ export function traceBeam(level) {
       endType: bestHit ? bestHit.type : "edge",
     });
 
-    if (!bestHit || bestHit.type === "edge" || bestHit.type === "rock" || bestHit.type === "mist") {
+    if (!bestHit || bestHit.type === "edge" || bestHit.type === "rock") {
       break;
+    }
+
+    if (bestHit.type === "mist") {
+      // Physical fog refraction: deflect ray direction consistently based on entry normal
+      const { mist, mistIdx } = bestHit;
+      const refractRad = mist.refractAngle ?? (collimated ? 0.12 : 0.24);
+      const curAng = Math.atan2(dy, dx);
+      const nextAng = curAng + refractRad;
+      dx = Math.cos(nextAng);
+      dy = Math.sin(nextAng);
+      ox = ex;
+      oy = ey;
+      lastMistIdx = mistIdx;
+      lastNodeId = null;
+      intensity = Math.max(0.5, intensity * 0.9);
+      continue;
     }
 
     if (bestHit.type === "target") {
