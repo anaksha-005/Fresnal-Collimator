@@ -146,6 +146,11 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+.stat-value.time-urgent {
+  color: #ff8a4c;
+  text-shadow: 0 0 12px rgba(255, 138, 76, 0.55);
+}
+
 /* Hint Bar */
 .hint-bar {
   position: absolute;

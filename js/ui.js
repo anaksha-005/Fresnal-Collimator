@@ -81,6 +81,7 @@ export class UIController {
     this.buoyCount.textContent = `${buoysLit} / ${totalBuoys}`;
     this.moveCount.textContent = String(moves);
     this.timeCount.textContent = formatTime(remainingTime);
+    this.timeCount.classList.toggle("time-urgent", remainingTime > 0 && remainingTime <= 15);
   }
 
   renderLevelGrid(levels, progress, onSelect) {
