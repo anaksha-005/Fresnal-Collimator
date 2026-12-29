@@ -229,13 +229,16 @@ function setMode(mode, details = {}) {
 }
 
 function syncHud() {
+  const totalStars = Object.values(state.progress).reduce((sum, s) => sum + s, 0);
+  const liveScore = totalStars * 100 + state.beam.hitBuoys.size * 25;
   ui.updateHud({
     levelIndex: state.levelIndex,
     totalLevels: LEVELS.length,
     levelName: state.level.name,
     buoysLit: state.beam.hitBuoys.size,
     totalBuoys: state.level.buoys.length,
-    moves: state.moves,
+    alignment: state.beam.targetHit ? state.beam.targetAccuracy : 0,
+    score: liveScore,
     remainingTime: state.remainingTime,
   });
 }

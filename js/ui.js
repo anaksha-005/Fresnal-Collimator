@@ -27,7 +27,8 @@ export class UIController {
     this.levelPill = document.getElementById("levelPill");
     this.levelName = document.getElementById("levelName");
     this.buoyCount = document.getElementById("buoyCount");
-    this.moveCount = document.getElementById("moveCount");
+    this.alignCount = document.getElementById("alignCount");
+    this.scoreCount = document.getElementById("scoreCount");
     this.timeCount = document.getElementById("timeCount");
 
     this.titleOverlay = document.getElementById("titleOverlay");
@@ -75,11 +76,12 @@ export class UIController {
     this.btnTitleMute.textContent = label;
   }
 
-  updateHud({ levelIndex, totalLevels, levelName, buoysLit, totalBuoys, moves, remainingTime }) {
+  updateHud({ levelIndex, totalLevels, levelName, buoysLit, totalBuoys, alignment, score, remainingTime }) {
     this.levelPill.textContent = `COVE ${levelIndex + 1} / ${totalLevels}`;
     this.levelName.textContent = levelName;
     this.buoyCount.textContent = `${buoysLit} / ${totalBuoys}`;
-    this.moveCount.textContent = String(moves);
+    this.alignCount.textContent = `${alignment}%`;
+    this.scoreCount.textContent = String(score);
     this.timeCount.textContent = formatTime(remainingTime);
     this.timeCount.classList.toggle("time-urgent", remainingTime > 0 && remainingTime <= 15);
   }
