@@ -7,6 +7,7 @@ export const LEVELS = [
     id: 1,
     name: "First Bearing",
     parMoves: 3,
+    timeLimit: 60,
     lighthouse: { x: 140, y: 380, angle: -18 * DEG },
     target: { x: 1100, y: 400, r: 30 },
     buoys: [
@@ -25,6 +26,7 @@ export const LEVELS = [
     id: 2,
     name: "Sea Stack Strait",
     parMoves: 5,
+    timeLimit: 75,
     lighthouse: { x: 140, y: 520, angle: -24 * DEG },
     target: { x: 1090, y: 500, r: 30 },
     buoys: [
@@ -45,6 +47,7 @@ export const LEVELS = [
     id: 3,
     name: "Bank of Mist",
     parMoves: 6,
+    timeLimit: 75,
     lighthouse: { x: 140, y: 340, angle: 18 * DEG },
     target: { x: 1110, y: 330, r: 30 },
     buoys: [
@@ -66,6 +69,7 @@ export const LEVELS = [
     id: 4,
     name: "Lantern Switchback",
     parMoves: 8,
+    timeLimit: 90,
     lighthouse: { x: 140, y: 230, angle: 10 * DEG },
     target: { x: 1110, y: 240, r: 30 },
     buoys: [
@@ -90,6 +94,7 @@ export const LEVELS = [
     id: 5,
     name: "Twin Reef",
     parMoves: 10,
+    timeLimit: 100,
     lighthouse: { x: 140, y: 560, angle: -34 * DEG },
     target: { x: 1110, y: 520, r: 30 },
     buoys: [
@@ -115,6 +120,7 @@ export const LEVELS = [
     id: 6,
     name: "Grand Collimator",
     parMoves: 12,
+    timeLimit: 120,
     lighthouse: { x: 135, y: 220, angle: 26 * DEG },
     target: { x: 1125, y: 200, r: 30 },
     buoys: [

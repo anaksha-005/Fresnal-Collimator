@@ -378,6 +378,33 @@ body {
   gap: 4px;
 }
 
+.instruction-card {
+  max-width: 560px;
+}
+
+.instruction-list {
+  margin: 0 0 8px;
+  padding-left: 20px;
+  text-align: left;
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  line-height: 1.65;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.instruction-list strong {
+  color: var(--gold-bright);
+}
+
+.modal-message {
+  margin: 0 0 16px;
+  color: var(--text-muted);
+  font-size: 0.94rem;
+  line-height: 1.5;
+}
+
 @media (max-width: 720px) {
   .hud {
     flex-wrap: wrap;

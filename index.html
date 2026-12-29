@@ -74,7 +74,26 @@
         </p>
         <div class="overlay-actions">
           <button id="btnPlay" class="btn btn-primary">Begin Watch</button>
+          <button id="btnInstructions" class="btn btn-secondary">Instructions</button>
           <button id="btnTitleLevels" class="btn btn-secondary">Select Cove</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Instruction Screen -->
+    <section id="instructionOverlay" class="overlay hidden">
+      <div class="overlay-card instruction-card">
+        <p class="eyebrow">WATCHKEEPER MANUAL</p>
+        <h2 class="modal-title">How to Play</h2>
+        <ul class="instruction-list">
+          <li><strong>Aim Optics:</strong> Click &amp; drag any Fresnel lens or brass mirror to rotate it, or use <strong>Scroll</strong> / <strong>← →</strong> to fine-tune.</li>
+          <li><strong>Collimation:</strong> Route the beam through a stepped <strong>Fresnel Lens</strong> to focus it and pierce through <strong>Sea Mist</strong>.</li>
+          <li><strong>Signal Buoys:</strong> Pass the beam through every buoy in the cove before locking onto the <strong>Beacon Ship</strong>.</li>
+          <li><strong>Watch Timer:</strong> Complete the alignment before the coastal storm closes in.</li>
+        </ul>
+        <div class="overlay-actions">
+          <button id="btnInstructionPlay" class="btn btn-primary">Begin Watch</button>
+          <button id="btnInstructionBack" class="btn btn-secondary">Back</button>
         </div>
       </div>
     </section>
@@ -91,12 +110,13 @@
       </div>
     </section>
 
-    <!-- Level Complete Modal -->
+    <!-- Passed / Victory / Defeat Modal -->
     <section id="completeOverlay" class="overlay hidden">
       <div class="overlay-card complete-card">
         <p class="eyebrow" id="completeEyebrow">BEACON LOCKED</p>
         <h2 class="modal-title" id="completeTitle">First Bearing</h2>
         <div class="stars" id="completeStars" aria-label="Rating"></div>
+        <p class="modal-message hidden" id="completeMessage"></p>
         <div class="complete-stats">
           <div>
             <span class="stat-label">MOVES</span>

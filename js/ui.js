@@ -1,0 +1,148 @@
+// Dedicated UI & Overlay Controller for Fresnal Collimator
+// Manages Menu, Instruction, LevelSelection, Playing, Passed, Victory, and Defeat views.
+
+export const GameState = Object.freeze({
+  MENU: "Menu",
+  INSTRUCTION: "Instruction",
+  LEVEL_SELECTION: "LevelSelection",
+  PLAYING: "Playing",
+  PASSED: "Passed",
+  VICTORY: "Victory",
+  DEFEAT: "Defeat",
+});
+
+export function formatTime(sec) {
+  const s = Math.max(0, Math.ceil(sec));
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+}
+
+export class UIController {
+  constructor(handlers) {
+    this.handlers = handlers;
+
+    this.hud = document.getElementById("hud");
+    this.hintBar = document.getElementById("hintBar");
+    this.levelPill = document.getElementById("levelPill");
+    this.levelName = document.getElementById("levelName");
+    this.buoyCount = document.getElementById("buoyCount");
+    this.moveCount = document.getElementById("moveCount");
+    this.timeCount = document.getElementById("timeCount");
+
+    this.titleOverlay = document.getElementById("titleOverlay");
+    this.instructionOverlay = document.getElementById("instructionOverlay");
+    this.levelsOverlay = document.getElementById("levelsOverlay");
+    this.levelGrid = document.getElementById("levelGrid");
+    this.completeOverlay = document.getElementById("completeOverlay");
+
+    this.completeEyebrow = document.getElementById("completeEyebrow");
+    this.completeTitle = document.getElementById("completeTitle");
+    this.completeStars = document.getElementById("completeStars");
+    this.completeMessage = document.getElementById("completeMessage");
+    this.completeMoves = document.getElementById("completeMoves");
+    this.completeTime = document.getElementById("completeTime");
+
+    this.btnMute = document.getElementById("btnMute");
+    this.btnNext = document.getElementById("btnNext");
+    this.btnReplay = document.getElementById("btnReplay");
+
+    this._bindButtons();
+  }
+
+  _bindButtons() {
+    document.getElementById("btnPlay").addEventListener("click", () => this.handlers.onPlay());
+    document.getElementById("btnInstructions").addEventListener("click", () => this.handlers.onOpenInstructions());
+    document.getElementById("btnTitleLevels").addEventListener("click", () => this.handlers.onOpenLevels());
+
+    document.getElementById("btnInstructionPlay").addEventListener("click", () => this.handlers.onPlay());
+    document.getElementById("btnInstructionBack").addEventListener("click", () => this.handlers.onBackToMenu());
+
+    document.getElementById("btnCloseLevels").addEventListener("click", () => this.handlers.onCloseLevels());
+    document.getElementById("btnReset").addEventListener("click", () => this.handlers.onReset());
+    document.getElementById("btnLevels").addEventListener("click", () => this.handlers.onOpenLevels());
+    this.btnMute.addEventListener("click", () => this.handlers.onToggleMute());
+
+    this.btnReplay.addEventListener("click", () => this.handlers.onReplay());
+    this.btnNext.addEventListener("click", () => this.handlers.onNext());
+  }
+
+  setMutedLabel(muted) {
+    this.btnMute.textContent = muted ? "Sound: Off" : "Sound: On";
+  }
+
+  updateHud({ levelIndex, totalLevels, levelName, buoysLit, totalBuoys, moves, remainingTime }) {
+    this.levelPill.textContent = `COVE ${levelIndex + 1} / ${totalLevels}`;
+    this.levelName.textContent = levelName;
+    this.buoyCount.textContent = `${buoysLit} / ${totalBuoys}`;
+    this.moveCount.textContent = String(moves);
+    this.timeCount.textContent = formatTime(remainingTime);
+  }
+
+  renderLevelGrid(levels, progress, onSelect) {
+    this.levelGrid.innerHTML = "";
+    levels.forEach((lvl, idx) => {
+      const stars = progress[lvl.id] || 0;
+      const tile = document.createElement("button");
+      tile.className = "level-tile" + (stars > 0 ? " completed" : "");
+      tile.innerHTML = `
+        <span class="level-tile-num">${idx + 1}</span>
+        <span class="level-tile-name">${lvl.name}</span>
+        <span class="level-tile-stars">${"★".repeat(stars)}${"☆".repeat(Math.max(0, 3 - stars))}</span>
+      `;
+      tile.addEventListener("click", () => onSelect(idx));
+      this.levelGrid.appendChild(tile);
+    });
+  }
+
+  showState(gameState, details = {}) {
+    this.titleOverlay.classList.add("hidden");
+    this.instructionOverlay.classList.add("hidden");
+    this.levelsOverlay.classList.add("hidden");
+    this.completeOverlay.classList.add("hidden");
+
+    const inGame = gameState === GameState.PLAYING ||
+      gameState === GameState.PASSED ||
+      gameState === GameState.VICTORY ||
+      gameState === GameState.DEFEAT;
+
+    this.hud.classList.toggle("hidden", !inGame);
+    this.hintBar.classList.toggle("hidden", gameState !== GameState.PLAYING);
+
+    if (gameState === GameState.MENU) {
+      this.titleOverlay.classList.remove("hidden");
+    } else if (gameState === GameState.INSTRUCTION) {
+      this.instructionOverlay.classList.remove("hidden");
+    } else if (gameState === GameState.LEVEL_SELECTION) {
+      this.levelsOverlay.classList.remove("hidden");
+    } else if (gameState === GameState.PASSED || gameState === GameState.VICTORY || gameState === GameState.DEFEAT) {
+      const { levelName = "", stars = 0, moves = 0, elapsed = 0 } = details;
+      this.completeTitle.textContent = levelName;
+      this.completeMoves.textContent = String(moves);
+      this.completeTime.textContent = formatTime(elapsed);
+
+      if (gameState === GameState.DEFEAT) {
+        this.completeEyebrow.textContent = "STORM CLOSED IN";
+        this.completeStars.classList.add("hidden");
+        this.completeMessage.textContent = "The watch timer expired before the beacon ship could lock onto the beam.";
+        this.completeMessage.classList.remove("hidden");
+        this.btnNext.textContent = "Coves";
+      } else if (gameState === GameState.VICTORY) {
+        this.completeEyebrow.textContent = "ALL COVES ILLUMINATED";
+        this.completeStars.textContent = "★".repeat(stars) + "☆".repeat(3 - stars);
+        this.completeStars.classList.remove("hidden");
+        this.completeMessage.textContent = "Every coastal beacon is aligned. The harbor watch is complete.";
+        this.completeMessage.classList.remove("hidden");
+        this.btnNext.textContent = "Play Again";
+      } else {
+        this.completeEyebrow.textContent = "BEACON LOCKED";
+        this.completeStars.textContent = "★".repeat(stars) + "☆".repeat(3 - stars);
+        this.completeStars.classList.remove("hidden");
+        this.completeMessage.classList.add("hidden");
+        this.btnNext.textContent = "Next Cove";
+      }
+
+      this.completeOverlay.classList.remove("hidden");
+    }
+  }
+}
