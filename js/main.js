@@ -265,7 +265,16 @@ function recomputeBeam(playChimes = false) {
   syncHud();
 }
 
+function isLevelUnlocked(index) {
+  if (index <= 0) return true;
+  const prevLvl = LEVELS[index - 1];
+  const prevEntry = prevLvl ? state.progress[prevLvl.id] : null;
+  const prevStars = typeof prevEntry === "number" ? prevEntry : (prevEntry?.stars || 0);
+  return prevStars > 0;
+}
+
 function loadLevel(index) {
+  if (!isLevelUnlocked(index)) return;
   state.levelIndex = index;
   state.level = cloneLevel(LEVELS[index]);
   state.hoveredId = null;

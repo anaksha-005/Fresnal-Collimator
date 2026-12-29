@@ -92,14 +92,22 @@ export class UIController {
     levels.forEach((lvl, idx) => {
       const entry = progress[lvl.id];
       const stars = typeof entry === "number" ? entry : (entry?.stars || 0);
+      const prevLvl = idx > 0 ? levels[idx - 1] : null;
+      const prevEntry = prevLvl ? progress[prevLvl.id] : null;
+      const prevStars = typeof prevEntry === "number" ? prevEntry : (prevEntry?.stars || 0);
+      const unlocked = idx === 0 || prevStars > 0;
+
       const tile = document.createElement("button");
-      tile.className = "level-tile" + (stars > 0 ? " completed" : "");
+      tile.className = "level-tile" + (stars > 0 ? " completed" : "") + (!unlocked ? " locked" : "");
+      tile.disabled = !unlocked;
       tile.innerHTML = `
         <span class="level-tile-num">${idx + 1}</span>
         <span class="level-tile-name">${lvl.name}</span>
-        <span class="level-tile-stars">${"★".repeat(stars)}${"☆".repeat(Math.max(0, 3 - stars))}</span>
+        <span class="level-tile-stars">${unlocked ? ("★".repeat(stars) + "☆".repeat(Math.max(0, 3 - stars))) : "LOCKED"}</span>
       `;
-      tile.addEventListener("click", () => onSelect(idx));
+      if (unlocked) {
+        tile.addEventListener("click", () => onSelect(idx));
+      }
       this.levelGrid.appendChild(tile);
     });
   }

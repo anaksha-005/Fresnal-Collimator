@@ -391,6 +391,18 @@ body {
   border-color: rgba(240, 190, 89, 0.55);
 }
 
+.level-tile.locked {
+  opacity: 0.45;
+  cursor: not-allowed;
+  border-color: rgba(184, 199, 190, 0.1);
+}
+
+.level-tile.locked:hover {
+  transform: none;
+  border-color: rgba(184, 199, 190, 0.1);
+  background: rgba(15, 31, 28, 0.85);
+}
+
 .level-tile-num {
   font-size: 1.25rem;
   font-weight: 800;
