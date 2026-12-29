@@ -40,8 +40,8 @@ export const LEVELS = [
       { x: 860, y: 545, r: 58 },
     ],
     mists: [
-      { x: 520, y: 295, r: 72 },
-      { x: 830, y: 255, r: 68 },
+      { x: 520, y: 295, baseX: 520, baseY: 295, ampX: 0, ampY: 55, speed: 0.75, phase: 0, r: 72 },
+      { x: 830, y: 255, baseX: 830, baseY: 255, ampX: 45, ampY: 35, speed: 0.6, phase: 1.6, r: 68 },
     ],
     nodes: [
       { id: "n1", type: "lens", x: 390, y: 420, angle: -50 * DEG, r: 28, locked: false },

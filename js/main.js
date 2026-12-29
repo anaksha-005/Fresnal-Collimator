@@ -335,6 +335,23 @@ function loop(now) {
     state.remainingTime = Math.max(0, state.remainingTime - dt);
     syncHud();
 
+    // Time-based animated sea-fog movement (independent of frame rate)
+    if (state.level.mists && state.level.mists.length > 0) {
+      let moved = false;
+      for (const m of state.level.mists) {
+        if (m.baseX !== undefined) {
+          const s = m.speed || 0.7;
+          const p = m.phase || 0;
+          m.x = m.baseX + Math.sin(timeSec * s + p) * (m.ampX || 0);
+          m.y = m.baseY + Math.cos(timeSec * s + p) * (m.ampY || 0);
+          moved = true;
+        }
+      }
+      if (moved) {
+        recomputeBeam(false);
+      }
+    }
+
     if (state.beam.targetHit && state.beam.targetAccuracy >= 85 && state.allBuoysLit) {
       state.lockTimer += dt;
       if (state.lockTimer >= 0.45) {
