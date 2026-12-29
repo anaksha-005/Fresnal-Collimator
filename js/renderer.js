@@ -615,11 +615,15 @@ export class CoastalRenderer {
     });
 
     for (const node of state.level.nodes) {
+      const inCone = this._isInSpotlight(node.x, node.y, lh, coneAngle);
       drawPrism(ctx, node, {
         hovered: state.hoveredId === node.id,
         selected: state.selectedId === node.id || state.draggingId === node.id,
         time,
       });
+      if (inCone) {
+        drawSpotlight(ctx, node.x, node.y, (node.r || 28) + 18, "255, 223, 140", 0.22);
+      }
     }
     ctx.restore();
 
@@ -814,6 +818,14 @@ export class CoastalRenderer {
     ctx.stroke();
 
     ctx.restore();
+  }
+
+  _isInSpotlight(x, y, lh, coneAngle) {
+    const ang = Math.atan2(y - lh.y, x - lh.x);
+    let diff = (ang - coneAngle) % (Math.PI * 2);
+    if (diff > Math.PI) diff -= Math.PI * 2;
+    if (diff < -Math.PI) diff += Math.PI * 2;
+    return Math.abs(diff) <= this.spotlightHalfAngle;
   }
 
   _drawTutorialHighlight(ctx, level, targetId, time) {
