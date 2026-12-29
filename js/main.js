@@ -26,6 +26,30 @@ function saveProgress(prog) {
   }
 }
 
+const tutorialBanner = document.getElementById("tutorialBanner");
+const tutorialStepEl = document.getElementById("tutorialStep");
+const tutorialTextEl = document.getElementById("tutorialText");
+const btnSkipTutorial = document.getElementById("btnSkipTutorial");
+
+const TUTORIAL_STEPS = [
+  {
+    highlight: "lighthouse",
+    text: "Step 1: The Lighthouse emits diverging golden rays. Click or drag the Lighthouse to adjust its beam.",
+  },
+  {
+    highlight: "n1",
+    text: "Step 2: Click Prism 1 to select it and focus the diverging rays.",
+  },
+  {
+    highlight: "n1",
+    text: "Step 3: Drag Prism 1's handle (or press Q / E) to aim its beam into Prism 2.",
+  },
+  {
+    highlight: "n2",
+    text: "Step 4: Rotate Prism 2 to guide the parallel beam through the Buoy into the Target Aperture (≥ 85%).",
+  },
+];
+
 const state = {
   mode: GameState.MENU,
   returnMode: GameState.MENU,
@@ -42,6 +66,9 @@ const state = {
   elapsed: 0,
   remainingTime: LEVELS[0].timeLimit || 60,
   lockTimer: 0,
+  tutorialActive: false,
+  tutorialStep: 0,
+  tutorialHighlightId: null,
   progress: loadProgress(),
 };
 
@@ -112,7 +139,12 @@ new InputController(canvas, renderer, {
   getSelectedId: () => state.selectedId,
   wasDragMoved: () => state.dragMoved,
   onUnlockAudio: () => audio.unlock(),
-  onSelectNode: (id) => { state.selectedId = id; },
+  onSelectNode: (id) => {
+    state.selectedId = id;
+    if (state.tutorialActive && state.tutorialStep === 1 && id === "n1") {
+      advanceTutorial(2);
+    }
+  },
   onStartDrag: (id) => {
     state.draggingId = id;
     state.dragMoved = false;
@@ -120,20 +152,26 @@ new InputController(canvas, renderer, {
   onDragMove: () => {
     state.dragMoved = true;
     recomputeBeam(true);
+    checkTutorialProgress();
   },
   onEndDrag: () => {
     state.draggingId = null;
     state.moves += 1;
     audio.playClick();
     recomputeBeam(true);
+    checkTutorialProgress();
   },
   onHoverNode: (id) => { state.hoveredId = id; },
   onAngleStep: () => {
     state.moves += 1;
     audio.playClick();
     recomputeBeam(true);
+    checkTutorialProgress();
   },
-  onAngleFineTune: () => recomputeBeam(true),
+  onAngleFineTune: () => {
+    recomputeBeam(true);
+    checkTutorialProgress();
+  },
   onToggleMute: toggleMute,
   onResetLevel: () => loadLevel(state.levelIndex),
   onEscape: () => {
@@ -145,9 +183,49 @@ new InputController(canvas, renderer, {
   },
 });
 
+function updateTutorialUI() {
+  if (!state.tutorialActive || state.mode !== GameState.PLAYING) {
+    tutorialBanner.classList.add("hidden");
+    state.tutorialHighlightId = null;
+    return;
+  }
+  const step = TUTORIAL_STEPS[state.tutorialStep];
+  if (!step) {
+    state.tutorialActive = false;
+    state.tutorialHighlightId = null;
+    tutorialBanner.classList.add("hidden");
+    return;
+  }
+  tutorialStepEl.textContent = `STEP ${state.tutorialStep + 1} / ${TUTORIAL_STEPS.length}`;
+  tutorialTextEl.textContent = step.text;
+  state.tutorialHighlightId = step.highlight;
+  tutorialBanner.classList.remove("hidden");
+}
+
+function advanceTutorial(nextStep) {
+  state.tutorialStep = nextStep;
+  updateTutorialUI();
+}
+
+function checkTutorialProgress() {
+  if (!state.tutorialActive) return;
+  if (state.tutorialStep === 0 && state.selectedId === "lighthouse") {
+    advanceTutorial(1);
+  } else if (state.tutorialStep === 2 && state.selectedId === "n1") {
+    advanceTutorial(3);
+  }
+}
+
+btnSkipTutorial.addEventListener("click", () => {
+  audio.playClick();
+  state.tutorialActive = false;
+  updateTutorialUI();
+});
+
 function setMode(mode, details = {}) {
   state.mode = mode;
   ui.showState(mode, details);
+  updateTutorialUI();
 }
 
 function syncHud() {
@@ -190,6 +268,8 @@ function loadLevel(index) {
   state.remainingTime = state.level.timeLimit || 75;
   state.lockTimer = 0;
   state.prevBuoys = new Set();
+  state.tutorialActive = index === 0;
+  state.tutorialStep = 0;
 
   setMode(GameState.PLAYING);
   recomputeBeam(false);

@@ -588,6 +588,11 @@ export class CoastalRenderer {
       hovered: state.hoveredId === "lighthouse",
       selected: state.selectedId === "lighthouse" || state.draggingId === "lighthouse",
     });
+
+    if (state.tutorialHighlightId) {
+      this._drawTutorialHighlight(ctx, state.level, state.tutorialHighlightId, time);
+    }
+
     this._drawMotes(ctx, time);
 
     // Crisp stage frame
@@ -769,6 +774,35 @@ export class CoastalRenderer {
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
+    ctx.restore();
+  }
+
+  _drawTutorialHighlight(ctx, level, targetId, time) {
+    let pt = null;
+    let r = 44;
+    if (targetId === "lighthouse") {
+      pt = level.lighthouse;
+      r = 46;
+    } else if (targetId === "target") {
+      pt = level.target;
+      r = (level.target.r || 30) + 14;
+    } else {
+      const node = level.nodes.find((n) => n.id === targetId);
+      if (node) {
+        pt = node;
+        r = (node.r || 28) + 20;
+      }
+    }
+    if (!pt) return;
+
+    const pulse = 1 + Math.sin(time * 4.5) * 0.08;
+    ctx.save();
+    ctx.strokeStyle = "rgba(255, 223, 140, 0.92)";
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([7, 5]);
+    ctx.beginPath();
+    ctx.arc(pt.x, pt.y, r * pulse, 0, Math.PI * 2);
+    ctx.stroke();
     ctx.restore();
   }
 
