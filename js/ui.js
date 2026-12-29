@@ -6,6 +6,7 @@ export const GameState = Object.freeze({
   INSTRUCTION: "Instruction",
   LEVEL_SELECTION: "LevelSelection",
   PLAYING: "Playing",
+  PAUSED: "Paused",
   PASSED: "Passed",
   VICTORY: "Victory",
   DEFEAT: "Defeat",
@@ -35,6 +36,7 @@ export class UIController {
     this.instructionOverlay = document.getElementById("instructionOverlay");
     this.levelsOverlay = document.getElementById("levelsOverlay");
     this.levelGrid = document.getElementById("levelGrid");
+    this.pauseOverlay = document.getElementById("pauseOverlay");
     this.completeOverlay = document.getElementById("completeOverlay");
 
     this.completeEyebrow = document.getElementById("completeEyebrow");
@@ -69,6 +71,11 @@ export class UIController {
 
     this.btnReplay.addEventListener("click", () => this.handlers.onReplay());
     this.btnNext.addEventListener("click", () => this.handlers.onNext());
+
+    document.getElementById("btnResume").addEventListener("click", () => this.handlers.onResume());
+    document.getElementById("btnPauseRestart").addEventListener("click", () => this.handlers.onReset());
+    document.getElementById("btnPauseInstructions").addEventListener("click", () => this.handlers.onOpenInstructions());
+    document.getElementById("btnPauseMenu").addEventListener("click", () => this.handlers.onBackToMenu());
   }
 
   setMutedLabel(muted) {
@@ -116,9 +123,11 @@ export class UIController {
     this.titleOverlay.classList.add("hidden");
     this.instructionOverlay.classList.add("hidden");
     this.levelsOverlay.classList.add("hidden");
+    this.pauseOverlay.classList.add("hidden");
     this.completeOverlay.classList.add("hidden");
 
     const inGame = gameState === GameState.PLAYING ||
+      gameState === GameState.PAUSED ||
       gameState === GameState.PASSED ||
       gameState === GameState.VICTORY ||
       gameState === GameState.DEFEAT;
@@ -132,6 +141,8 @@ export class UIController {
       this.instructionOverlay.classList.remove("hidden");
     } else if (gameState === GameState.LEVEL_SELECTION) {
       this.levelsOverlay.classList.remove("hidden");
+    } else if (gameState === GameState.PAUSED) {
+      this.pauseOverlay.classList.remove("hidden");
     } else if (gameState === GameState.PASSED || gameState === GameState.VICTORY || gameState === GameState.DEFEAT) {
       const { levelName = "", stars = 0, score = 0, moves = 0, elapsed = 0 } = details;
       this.completeTitle.textContent = levelName;

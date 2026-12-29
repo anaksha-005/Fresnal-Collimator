@@ -81,11 +81,20 @@ const ui = new UIController({
   onOpenInstructions: () => {
     audio.unlock();
     audio.playClick();
+    state.returnMode = state.mode === GameState.PAUSED ? GameState.PAUSED : GameState.MENU;
     setMode(GameState.INSTRUCTION);
   },
   onBackToMenu: () => {
     audio.playClick();
-    setMode(GameState.MENU);
+    if (state.mode === GameState.INSTRUCTION && state.returnMode === GameState.PAUSED) {
+      setMode(GameState.PAUSED);
+    } else {
+      setMode(GameState.MENU);
+    }
+  },
+  onResume: () => {
+    audio.playClick();
+    setMode(GameState.PLAYING);
   },
   onOpenLevels: () => {
     audio.unlock();
@@ -176,7 +185,9 @@ new InputController(canvas, renderer, {
   onResetLevel: () => loadLevel(state.levelIndex),
   onEscape: () => {
     if (state.mode === GameState.PLAYING) {
-      setMode(GameState.MENU);
+      setMode(GameState.PAUSED);
+    } else if (state.mode === GameState.PAUSED) {
+      setMode(GameState.PLAYING);
     } else if (state.mode === GameState.INSTRUCTION || state.mode === GameState.LEVEL_SELECTION) {
       setMode(state.returnMode || GameState.MENU);
     }
