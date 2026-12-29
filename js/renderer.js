@@ -99,8 +99,21 @@ export function drawRays(ctx, beam, time = 0) {
     ctx.lineTo(seg.x2, seg.y2);
     ctx.stroke();
 
-    // Diverging side rays on uncollimated segments to show beam spread
-    if (!isCol) {
+    // Parallel rays on collimated segments with consistent spacing
+    if (isCol) {
+      const ang = Math.atan2(seg.y2 - seg.y1, seg.x2 - seg.x1);
+      const nx = -Math.sin(ang);
+      const ny = Math.cos(ang);
+      ctx.strokeStyle = `rgba(255, 244, 198, ${baseAlpha * 0.42})`;
+      ctx.lineWidth = 1.3;
+      for (const offset of [-7, 7]) {
+        ctx.beginPath();
+        ctx.moveTo(seg.x1 + nx * offset, seg.y1 + ny * offset);
+        ctx.lineTo(seg.x2 + nx * offset, seg.y2 + ny * offset);
+        ctx.stroke();
+      }
+    } else {
+      // Diverging side rays on uncollimated segments to show beam spread
       const len = Math.hypot(seg.x2 - seg.x1, seg.y2 - seg.y1);
       const ang = Math.atan2(seg.y2 - seg.y1, seg.x2 - seg.x1);
       const spread = 0.045;
