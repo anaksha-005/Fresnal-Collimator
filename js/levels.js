@@ -6,20 +6,21 @@ export const LEVELS = [
   {
     id: 1,
     name: "First Bearing",
-    parMoves: 3,
+    parMoves: 4,
     timeLimit: 60,
     lighthouse: { x: 140, y: 380, angle: -18 * DEG },
     target: { x: 1100, y: 400, r: 30 },
     buoys: [
-      { id: "b1", x: 760, y: 340, r: 24 },
+      { id: "b1", x: 860, y: 390, r: 24 },
     ],
     rocks: [
-      { x: 640, y: 185, r: 54 },
-      { x: 620, y: 550, r: 62 },
+      { x: 640, y: 175, r: 54 },
+      { x: 620, y: 565, r: 56 },
     ],
     mists: [],
     nodes: [
       { id: "n1", type: "lens", x: 430, y: 285, angle: 30 * DEG, r: 28, locked: false },
+      { id: "n2", type: "lens", x: 640, y: 420, angle: -10 * DEG, r: 28, locked: false },
     ],
   },
   {
