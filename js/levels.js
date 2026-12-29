@@ -26,22 +26,27 @@ export const LEVELS = [
   {
     id: 2,
     name: "Sea Stack Strait",
-    parMoves: 5,
-    timeLimit: 75,
-    lighthouse: { x: 140, y: 520, angle: -24 * DEG },
-    target: { x: 1090, y: 500, r: 30 },
+    parMoves: 6,
+    timeLimit: 80,
+    lighthouse: { x: 140, y: 540, angle: -28 * DEG },
+    target: { x: 1105, y: 215, r: 28 },
     buoys: [
-      { id: "b1", x: 640, y: 210, r: 24 },
-      { id: "b2", x: 930, y: 355, r: 24 },
+      { id: "b1", x: 640, y: 225, r: 24 },
+      { id: "b2", x: 930, y: 310, r: 24 },
     ],
     rocks: [
-      { x: 620, y: 455, r: 78 },
-      { x: 340, y: 200, r: 50 },
+      { x: 620, y: 465, r: 76 },
+      { x: 340, y: 205, r: 52 },
+      { x: 860, y: 545, r: 58 },
     ],
-    mists: [],
+    mists: [
+      { x: 520, y: 295, r: 72 },
+      { x: 830, y: 255, r: 68 },
+    ],
     nodes: [
-      { id: "n1", type: "lens", x: 430, y: 390, angle: 5 * DEG, r: 28, locked: false },
-      { id: "n2", type: "mirror", x: 760, y: 210, angle: 28 * DEG, length: 76, locked: false },
+      { id: "n1", type: "lens", x: 390, y: 420, angle: -50 * DEG, r: 28, locked: false },
+      { id: "n2", type: "lens", x: 540, y: 210, angle: 18 * DEG, r: 28, locked: false },
+      { id: "n3", type: "mirror", x: 820, y: 335, angle: -22 * DEG, length: 76, locked: false },
     ],
   },
   {
